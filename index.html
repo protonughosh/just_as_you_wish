@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Protonu Ghosh — Data Engineer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #04080f;
+  --surface: #0a1220;
+  --surface2: #0f1a2e;
+  --teal: #4fd1c5;
+  --blue: #3b82f6;
+  --gold: #f59e0b;
+  --text: #dde8f5;
+  --muted: #5a7a9a;
+  --border: rgba(79,209,197,0.10);
+  --glow: rgba(79,209,197,0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { 
+  font-family: 'DM Sans', sans-serif; 
+  background: var(--bg); 
+  color: var(--text); 
+  overflow-x: hidden; 
+}
+
+/* ----- LOADER ----- */
+#loader {
+  position: fixed; inset: 0; background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999; transition: opacity 0.6s ease;
+}
+#loader.hidden { opacity: 0; pointer-events: none; }
+.loader-ring {
+  width: 80px; height: 80px;
+  border: 6px solid rgba(255, 255, 255, 0.05);
+  border-top-color: var(--teal); border-right-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 1s cubic-bezier(0.68, -0.5, 0.5, 1.5) infinite;
+  box-shadow: 0 0 40px var(--glow);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ----- CANVAS PARTICLES ----- */
+#particle-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+/* ----- NAV ----- */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 5vw; background: rgba(4,8,15,0.65);
+  backdrop-filter: blur(20px) saturate(1.4); border-bottom: 1px solid var(--border);
+}
+.nav-logo { font-family: 'JetBrains Mono', monospace; font-size: .9rem; color: var(--teal); letter-spacing: .08em; }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a { color: var(--muted); font-size: .8rem; text-decoration: none; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; transition: color .2s; }
+.nav-links a:hover { color: var(--teal); text-shadow: 0 0 10px var(--glow); }
+
+/* ----- MAIN & SECTIONS ----- */
+main { position: relative; z-index: 1; }
+.section { max-width: 1100px; margin: 0 auto; padding: 6rem 2rem; position: relative; }
+
+/* ----- HERO ----- */
+.hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8rem 2rem 5rem; position: relative; }
+.grid-floor {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 55%;
+  background-image: linear-gradient(rgba(79,209,197,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(79,209,197,.05) 1px, transparent 1px);
+  background-size: 55px 55px; transform: perspective(600px) rotateX(72deg); transform-origin: center bottom;
+  mask-image: linear-gradient(to top, rgba(0,0,0,.8) 0%, transparent 100%); pointer-events: none; z-index: 0;
+}
+.hero-content { position: relative; z-index: 2; transform-style: preserve-3d; perspective: 1000px; }
+.hero-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: var(--teal); letter-spacing: .25em; text-transform: uppercase; margin-bottom: 1rem; }
+.glow {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(5rem, 14vw, 11rem); line-height: 0.88;
+  background: linear-gradient(135deg, #fff, var(--teal), var(--blue));
+  background-size: 300% 300%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  animation: gradShift 4s ease infinite;
+  filter: drop-shadow(0 0 30px var(--glow)); margin-bottom: 0.5rem; letter-spacing: 0.02em;
+}
+@keyframes gradShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.typewriter { font-size: 1.2rem; color: var(--muted); min-height: 2em; font-weight: 300; border-right: 2px solid var(--teal); padding-right: 6px; display: inline-block; animation: blink 0.8s step-end infinite; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2rem;}
+@keyframes blink { 50% { border-color: transparent; } }
+
+/* RIPPLE BUTTONS */
+.ripple-btn {
+  position: relative; overflow: hidden; padding: 1rem 2.5rem; font-size: 0.9rem; font-weight: 700;
+  border: none; border-radius: 4px; background: linear-gradient(135deg, var(--teal), var(--blue));
+  color: #04080f; cursor: pointer; text-decoration: none; text-transform: uppercase; letter-spacing: 0.08em;
+  box-shadow: 0 4px 15px var(--glow); transition: transform 0.2s; display: inline-flex; justify-content: center; align-items: center; margin: 0.5rem;
+}
+.ripple-btn-outline { background: transparent; color: var(--teal); border: 1px solid var(--teal); box-shadow: none; }
+.ripple-btn:hover { transform: scale(1.05); box-shadow: 0 8px 25px rgba(79,209,197,0.6); }
+.ripple-btn-outline:hover { background: rgba(79,209,197,0.1); }
+.ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.6); transform: scale(0); animation: rippleAnim 0.6s ease-out; pointer-events: none;}
+@keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+/* ----- 3D INTERACTIVE CARDS ----- */
+.card-3d-wrapper { perspective: 1200px; transform-style: preserve-3d; display: block; text-decoration: none; color: inherit; }
+.card-3d-inner {
+  background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px;
+  padding: 2rem; transition: transform 0.1s ease-out, box-shadow 0.3s, background 0.3s, border-color 0.3s;
+  transform-style: preserve-3d; position: relative;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+  height: 100%;
+}
+.card-3d-inner::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: linear-gradient(90deg, var(--teal), var(--blue)); transform: scaleX(0); transition: transform 0.4s; transform-origin: left; border-radius: 12px 12px 0 0; }
+.card-3d-wrapper:hover .card-3d-inner { 
+    background: rgba(79, 209, 197, 0.06); border-color: rgba(79,209,197,0.3); 
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7), 0 0 30px var(--glow); 
+}
+.card-3d-wrapper:hover .card-3d-inner::before { transform: scaleX(1); }
+.card-3d-inner > * { transform: translateZ(30px); } 
+
+/* ----- MORPHING SHAPE ----- */
+.morph-box {
+  position: absolute; top: 10%; right: 5%; width: 300px; height: 300px;
+  background: linear-gradient(45deg, rgba(79,209,197,0.1), rgba(59,130,246,0.1));
+  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  animation: morph 8s ease-in-out infinite alternate;
+  box-shadow: 0 0 80px rgba(79,209,197,0.1); pointer-events: none; z-index: -1; filter: blur(20px);
+}
+@keyframes morph { 0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; } 100% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; } }
+
+/* ----- STATS & COUNTERS ----- */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); position: relative; z-index: 10; }
+.stat { padding: 3rem 1.5rem; text-align: center; border-right: 1px solid var(--border); transition: all 0.3s; position: relative; overflow: hidden; }
+.stat:hover { background: rgba(79,209,197,0.05); transform: translateY(-5px); box-shadow: inset 0 -2px 0 var(--teal); }
+.counter { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; font-weight: 800; background: linear-gradient(135deg, var(--teal), var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; filter: drop-shadow(0 0 15px var(--glow)); }
+.stat-lbl { font-size: .75rem; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; margin-top: .5rem; }
+
+/* ----- TYPOGRAPHY & TAGS ----- */
+.s-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 6vw, 4.5rem); margin-bottom: 3rem; text-shadow: 2px 4px 15px rgba(0,0,0,0.5); }
+.s-title span { color: var(--teal); text-shadow: 0 0 20px var(--glow); }
+.s-tag { font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: var(--teal); letter-spacing: .2em; text-transform: uppercase; margin-bottom: .5rem; }
+
+.t-period { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: var(--teal); margin-bottom: .5rem; }
+.t-role { font-size: 1.2rem; font-weight: 700; margin-bottom: .2rem; color: #fff; }
+.t-company { font-size: .9rem; color: var(--blue); margin-bottom: 1rem; font-weight: 500; }
+.t-body { font-size: .9rem; color: var(--muted); line-height: 1.7; }
+.t-body ul { padding-left: 1.2rem; margin-top: 0.5rem; }
+
+/* ----- TIMELINE ----- */
+.timeline { position: relative; padding-left: 20px; }
+.timeline::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--teal) 0%, transparent 100%); box-shadow: 0 0 10px var(--teal); }
+.t-item { display: flex; gap: 2rem; margin-bottom: 2.5rem; position: relative; }
+.t-dot { position: absolute; left: -22px; top: 25px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 2px solid var(--teal); box-shadow: 0 0 15px var(--glow); z-index: 2; transition: all 0.3s; }
+.t-item:hover .t-dot { background: var(--teal); transform: scale(1.3); }
+
+/* ----- GRIDS & PILLS ----- */
+.grid-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+.grid-gallery-small { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; }
+
+.sk-label { font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: var(--teal); text-transform: uppercase; margin-bottom: 1rem; letter-spacing: 0.1em; }
+.sk-tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sk-tag { font-size: .8rem; padding: .4rem .8rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 4px; transition: all 0.2s; color: var(--text); }
+.card-3d-wrapper:hover .sk-tag { border-color: rgba(79,209,197,0.4); background: rgba(79,209,197,0.1); color: #fff;}
+
+/* Certifications Specifics */
+.cert-card-content { display: flex; align-items: center; gap: 1.2rem; padding: 1.5rem; }
+.cert-img { width: 55px; height: 55px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5)); transition: transform 0.3s, filter 0.3s; }
+.card-3d-wrapper:hover .cert-img { transform: scale(1.1) translateZ(40px); filter: drop-shadow(0 0 15px var(--glow)); }
+.cert-name { font-size: .95rem; font-weight: 600; line-height: 1.4; color: var(--text); }
+.cert-iss { font-size: .8rem; color: var(--muted); margin-top: .2rem; }
+.up-pill { font-family: 'JetBrains Mono', monospace; font-size: .65rem; color: var(--gold); letter-spacing: .1em; text-transform: uppercase; background: rgba(245,158,11,.09); border: 1px solid rgba(245,158,11,.2); border-radius: 3px; padding: .2rem .55rem; display: inline-block; margin-top: .6rem; box-shadow: 0 2px 0 rgba(180,117,23,.22); }
+
+/* ----- BUBBLES ----- */
+.bubble-container { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.bubble { position: absolute; bottom: -100px; background: radial-gradient(circle at 30% 30%, rgba(79, 209, 197, 0.15), transparent); border: 1px solid rgba(79, 209, 197, 0.05); border-radius: 50%; animation: floatUp linear infinite; }
+@keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 0.6; } 100% { transform: translateY(-110vh) scale(0.3); opacity: 0; } }
+
+/* ----- PROGRESS RAINBOW ----- */
+.progress-rainbow { width: 100%; max-width: 400px; height: 2px; background: rgba(255,255,255,0.05); margin: 2rem auto; position: relative; overflow: hidden; }
+.progress-rainbow span { display: block; height: 100%; width: 50%; background: linear-gradient(90deg, transparent, var(--teal), var(--blue), transparent); animation: rainbowSlide 2s linear infinite; }
+@keyframes rainbowSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+
+/* ----- REVEAL ANIMATIONS ----- */
+.reveal { opacity: 0; transform: translateY(50px) scale(0.98); transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1); }
+.reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+/* ----- FOOTER ----- */
+footer { padding: 4rem 1rem; text-align: center; border-top: 1px solid var(--border); position: relative; background: #020408;}
+.neon-line { width: 60%; max-width: 500px; height: 2px; background: linear-gradient(90deg, transparent, var(--teal), var(--blue), transparent); margin: 0 auto 2rem; box-shadow: 0 0 20px var(--teal); animation: pulseLine 2s ease-in-out infinite alternate; }
+@keyframes pulseLine { 0% { opacity: 0.4; transform: scaleX(0.8); } 100% { opacity: 1; transform: scaleX(1); } }
+
+@media(max-width: 768px){
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .nav-links { display: none; }
+  .glow { font-size: 3.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="loader-ring"></div></div>
+
+<canvas id="particle-canvas"></canvas>
+
+<nav>
+  <div class="nav-logo">PG<span style="color:var(--muted)">://</span>v2025</div>
+  <ul class="nav-links">
+    <li><a href="#exp">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#edu">Education</a></li>
+    <li><a href="#certs">Certifications</a></li>
+    <li><a href="#proj">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="morph-box"></div>
+    <div class="bubble-container" id="bubbles-hero"></div>
+    
+    <div class="hero-content card-3d-wrapper" id="heroTrack" style="border: none;">
+      <div class="hero-eyebrow reveal">PwC &nbsp;·&nbsp; Cognizant &nbsp;·&nbsp; IBM AICTE</div>
+      <h1 class="glow reveal" style="transition-delay: 0.1s;">PROTONU GHOSH</h1>
+      <div class="typewriter reveal" id="typewriter" style="transition-delay: 0.2s;"></div>
+      <div class="progress-rainbow reveal" style="transition-delay: 0.3s;"><span></span></div>
+      
+      <div class="reveal" style="transition-delay: 0.4s; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="#exp" class="ripple-btn">Explore Timeline ↓</a>
+        <a href="#contact" class="ripple-btn ripple-btn-outline">Initialize Contact</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat reveal"><div class="counter" data-target="4">0</div><div class="stat-lbl">Certifications</div></div>
+    <div class="stat reveal"><div class="counter" data-target="150" data-suffix="+">0</div><div class="stat-lbl">Incidents / Month</div></div>
+    <div class="stat reveal"><div class="counter" data-target="95" data-suffix="%">0</div><div class="stat-lbl">SLA Compliance</div></div>
+    <div class="stat reveal"><div class="counter" data-target="2">0</div><div class="stat-lbl">Major Projects</div></div>
+  </div>
+
+  <section class="section" id="exp">
+    <div class="s-tag reveal">Career Path</div>
+    <h2 class="s-title reveal">Work <span>Experience</span></h2>
+    
+    <div class="timeline">
+      <div class="t-item card-3d-wrapper reveal">
+        <div class="t-dot"></div>
+        <div class="card-3d-inner" style="width: 100%;">
+          <div class="t-period">Jan 2026 — Present</div>
+          <div class="t-role">Associate — Tech Consultant (Data Engineer)</div>
+          <div class="t-company">PricewaterhouseCoopers (PwC) · Kolkata</div>
+          <div class="t-body">End-to-end data solutions: ingesting from diverse sources, transforming with robust SQL and scalable compute, enforcing data quality and governance, delivering to warehouses, marts, and BI tools. Focused on reproducibility, observability, and cost-effective performance.</div>
+        </div>
+      </div>
+      
+      <div class="t-item card-3d-wrapper reveal">
+        <div class="t-dot"></div>
+        <div class="card-3d-inner" style="width: 100%;">
+          <div class="t-period">May 2025 — Jan 2026</div>
+          <div class="t-role">Programmer Analyst</div>
+          <div class="t-company">Cognizant · Kolkata</div>
+          <div class="t-body">
+            <ul>
+              <li>IT service management for a major US-based client via ServiceNow.</li>
+              <li>Resolved 150+ incidents/month with <strong style="color:var(--teal)">95% SLA compliance</strong>, reducing backlog 30%.</li>
+              <li>Led 20+ P2/P3 incidents monthly — zero SLA breaches, 100% client satisfaction.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      
+      <div class="t-item card-3d-wrapper reveal">
+        <div class="t-dot"></div>
+        <div class="card-3d-inner" style="width: 100%;">
+          <div class="t-period">Nov 2024 — May 2025</div>
+          <div class="t-role">Programmer Analyst Trainee</div>
+          <div class="t-company">Cognizant · Chennai</div>
+          <div class="t-body">
+            <ul>
+              <li>Training on Entra ID, Active Directory, M365 (Teams, SharePoint, OneDrive).</li>
+              <li>Hands-on: Linux, Python, PowerShell, Azure Virtual Desktop, Intune, SCCM.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="t-item card-3d-wrapper reveal">
+        <div class="t-dot"></div>
+        <div class="card-3d-inner" style="width: 100%;">
+          <div class="t-period">May 2023 — Jul 2023</div>
+          <div class="t-role">Data Analyst Intern</div>
+          <div class="t-company">IBM AICTE (Remote)</div>
+          <div class="t-body">
+            <ul>
+              <li>Data cleaning & analysis on Superstore dataset using NumPy, Pandas, Matplotlib.</li>
+              <li>Generated actionable insights through visualizations and team collaboration.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <div class="s-tag reveal">Expertise</div>
+    <h2 class="s-title reveal">Technical <span>Skills</span></h2>
+    
+    <div class="grid-gallery">
+      <div class="card-3d-wrapper reveal">
+        <div class="card-3d-inner">
+            <div class="sk-label">Cloud & Identity</div>
+            <div class="sk-tags"><span class="sk-tag">M365</span><span class="sk-tag">Azure AD / Entra ID</span><span class="sk-tag">Azure Data Factory</span><span class="sk-tag">Azure VM</span></div>
+        </div>
+      </div>
+      <div class="card-3d-wrapper reveal">
+        <div class="card-3d-inner">
+            <div class="sk-label">Data Engineering</div>
+            <div class="sk-tags"><span class="sk-tag">ETL / ELT</span><span class="sk-tag">SQL</span><span class="sk-tag">Python</span><span class="sk-tag">NumPy</span><span class="sk-tag">Pandas</span><span class="sk-tag">Matplotlib</span></div>
+        </div>
+      </div>
+      <div class="card-3d-wrapper reveal">
+        <div class="card-3d-inner">
+            <div class="sk-label">Operating Systems</div>
+            <div class="sk-tags"><span class="sk-tag">Windows Server 2022</span><span class="sk-tag">Linux</span></div>
+        </div>
+      </div>
+      <div class="card-3d-wrapper reveal">
+        <div class="card-3d-inner">
+            <div class="sk-label">System Management</div>
+            <div class="sk-tags"><span class="sk-tag">SCCM</span><span class="sk-tag">Intune</span><span class="sk-tag">Active Directory</span><span class="sk-tag">PowerShell</span></div>
+        </div>
+      </div>
+      <div class="card-3d-wrapper reveal">
+        <div class="card-3d-inner">
+            <div class="sk-label">Communication & Virtualization</div>
+            <div class="sk-tags"><span class="sk-tag">SharePoint</span><span class="sk-tag">Exchange</span><span class="sk-tag">Teams</span><span class="sk-tag">VMware</span><span class="sk-tag">AWS</span></div>
+        </div>
+      </div>
+      <div class="card-3d-wrapper reveal">
+        <div class="card-3d-inner">
+            <div class="sk-label">Soft Skills</div>
+            <div class="sk-tags"><span class="sk-tag">Leadership</span><span class="sk-tag">Problem Solving</span><span class="sk-tag">Adaptability</span><span class="sk-tag">Communication</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="edu">
+    <div class="s-tag reveal">Background</div>
+    <h2 class="s-title reveal"><span>Education</span></h2>
+    
+    <div class="grid-gallery">
+      <div class="card-3d-wrapper reveal">
+        <div class="card-3d-inner">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">🎓</div>
+            <div class="t-role" style="font-size: 1.2rem;">IIEST Shibpur</div>
+            <div class="t-company" style="color: var(--muted); margin-bottom: 0.5rem;">B.Tech · Civil Engineering</div>
+            <div class="t-period" style="margin-bottom: 1rem;">2020 — 2024</div>
+            <div class="t-body">Top 10 NIRF · Research Focused · Clubs & Fests</div>
+        </div>
+      </div>
+      
+      <div class="card-3d-wrapper reveal">
+        <div class="card-3d-inner">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">🏫</div>
+            <div class="t-role" style="font-size: 1.2rem;">Silver Point High School</div>
+            <div class="t-company" style="color: var(--muted); margin-bottom: 0.5rem;">Higher Secondary Examination</div>
+            <div class="t-period" style="margin-bottom: 1rem;">2020</div>
+            <div class="t-body">WBCHSE Board · Science Stream · School Topper</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="certs">
+    <div class="s-tag reveal">Credentials</div>
+    <h2 class="s-title reveal"><span>Certifications</span></h2>
+    
+    <div class="grid-gallery-small">
+      <a href="https://learn.microsoft.com/en-us/credentials/certifications/m365-fundamentals/" target="_blank" class="card-3d-wrapper reveal">
+        <div class="card-3d-inner cert-card-content">
+          <img class="cert-img" src="https://learn.microsoft.com/en-us/media/learn/certification/badges/microsoft-certified-fundamentals-badge.svg" alt="MS-900">
+          <div>
+            <div class="cert-name">MS-900: Microsoft 365 Fundamentals</div>
+            <div class="cert-iss">Microsoft</div>
+          </div>
+        </div>
+      </a>
+      
+      <a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/" target="_blank" class="card-3d-wrapper reveal">
+        <div class="card-3d-inner cert-card-content">
+          <img class="cert-img" src="https://img.credly.com/size/340x340/images/0b4c0a1d-8c0d-4b8e-bb6b-1c1c7e2aaff6/image.png" alt="AI-900">
+          <div>
+            <div class="cert-name">AI-900: Azure AI Fundamentals</div>
+            <div class="cert-iss">Microsoft</div>
+          </div>
+        </div>
+      </a>
+      
+      <a href="https://cloud.google.com/learn/certification/cloud-digital-leader" target="_blank" class="card-3d-wrapper reveal">
+        <div class="card-3d-inner cert-card-content">
+          <img class="cert-img" src="https://learn.microsoft.com/en-us/media/learn/certification/badges/microsoft-certified-fundamentals-badge.svg" alt="GCP">
+          <div>
+            <div class="cert-name">GCP Cloud Digital Leader</div>
+            <div class="cert-iss">Google Cloud</div>
+          </div>
+        </div>
+      </a>
+      
+      <a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/" target="_blank" class="card-3d-wrapper reveal">
+        <div class="card-3d-inner cert-card-content">
+          <img class="cert-img" src="https://learn.microsoft.com/en-us/media/learn/certification/badges/microsoft-certified-fundamentals-badge.svg" alt="DP-900">
+          <div>
+            <div class="cert-name">DP-900: Azure Data Fundamentals</div>
+            <div class="cert-iss">Microsoft</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div style="margin-top: 4rem;">
+      <div class="s-tag reveal" style="margin-bottom: 1rem;">Coming Soon</div>
+      <div class="grid-gallery-small">
+        <div class="card-3d-wrapper reveal" style="cursor: default;">
+          <div class="card-3d-inner cert-card-content" style="flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 1.5rem;">
+            <div class="cert-name">MS-102: Microsoft 365 Administrator</div>
+            <span class="up-pill">Upcoming</span>
+          </div>
+        </div>
+        <div class="card-3d-wrapper reveal" style="cursor: default;">
+          <div class="card-3d-inner cert-card-content" style="flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 1.5rem;">
+            <div class="cert-name">SC-300: Identity & Access Administrator</div>
+            <span class="up-pill">Upcoming</span>
+          </div>
+        </div>
+        <div class="card-3d-wrapper reveal" style="cursor: default;">
+          <div class="card-3d-inner cert-card-content" style="flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 1.5rem;">
+            <div class="cert-name">AWS Cloud Practitioner</div>
+            <span class="up-pill">Upcoming</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="proj">
+    <div class="s-tag reveal">Portfolio</div>
+    <h2 class="s-title reveal"><span>Projects</span></h2>
+    
+    <div class="grid-gallery">
+      <a href="#" class="card-3d-wrapper reveal">
+        <div class="card-3d-inner">
+            <div class="t-role" style="font-size: 1.2rem; margin-bottom: 0.8rem;">M365 Admin Portal Simulation</div>
+            <div class="t-body" style="margin-bottom: 1.5rem;">Simulated Microsoft 365 Admin Portal built with Windsurf IDE and Role-Based Access Control. Provides a realistic admin experience with full role separation and enterprise access workflows.</div>
+            <div class="sk-tags"><span class="sk-tag">RBAC</span><span class="sk-tag">Windsurf IDE</span><span class="sk-tag">Microsoft 365</span></div>
+        </div>
+      </a>
+
+      <a href="#" class="card-3d-wrapper reveal">
+        <div class="card-3d-inner">
+            <div class="t-role" style="font-size: 1.2rem; margin-bottom: 0.8rem;">Azure AD Enterprise Deployment</div>
+            <div class="t-body" style="margin-bottom: 1.5rem;">Configured and deployed Azure Active Directory for enterprise identity management. Set up user groups, conditional access policies, and integrated with Microsoft 365 services end-to-end.</div>
+            <div class="sk-tags"><span class="sk-tag">Azure Portal</span><span class="sk-tag">Entra ID</span><span class="sk-tag">Conditional Access</span></div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="neon-line"></div>
+    <div class="reveal" style="margin-bottom: 2rem;">
+        <h2 style="font-family: 'Bebas Neue', sans-serif; font-size: 3rem; margin-bottom: 1rem; color: #fff;">Initialize <span style="color: var(--teal);">Connection</span></h2>
+        <a href="mailto:protonughosh@gmail.com" class="ripple-btn">Email: protonughosh@gmail.com</a>
+        <a href="tel:+916290887242" class="ripple-btn ripple-btn-outline">Phone: +91 62908 87242</a>
+    </div>
+    <p style="opacity: 0.5; font-size: 0.8rem;">∞ ULTRA ANIMATION ENGINE v2.0 · PROTONU GHOSH © 2025</p>
+  </footer>
+</main>
+
+<script>
+  // ========================
+  // 1. LOADER
+  // ========================
+  window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('hidden'), 600);
+  });
+
+  // ========================
+  // 2. PARTICLES (CANVAS)
+  // ========================
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, particles = [];
+
+  function resizeCanvas() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+  resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * w; this.y = Math.random() * h;
+      this.size = Math.random() * 2 + 0.5;
+      this.speedX = (Math.random() - 0.5) * 0.5;
+      this.speedY = (Math.random() - 0.5) * 0.5;
+      this.hue = Math.random() > 0.5 ? 175 : 210; // Teal & Blue
+      this.opacity = Math.random() * 0.5 + 0.1;
+    }
+    update() {
+      this.x += this.speedX; this.y += this.speedY;
+      if (this.x < 0 || this.x > w) this.speedX *= -1;
+      if (this.y < 0 || this.y > h) this.speedY *= -1;
+    }
+    draw() {
+      ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${this.hue}, 80%, 60%, ${this.opacity})`;
+      ctx.shadowBlur = 10; ctx.shadowColor = `hsla(${this.hue}, 80%, 60%, 0.8)`;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 100; i++) particles.push(new Particle());
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, w, h);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  // ========================
+  // 3. TYPEWRITER EFFECT
+  // ========================
+  const tw = document.getElementById('typewriter');
+  const phrases = ['Data Engineer', 'Cloud Specialist', 'Problem Solver', 'Tech Consultant'];
+  let idx = 0, charIndex = 0, isDeleting = false;
+
+  function typeEffect() {
+    const current = phrases[idx];
+    if (!isDeleting) {
+      tw.textContent = current.substring(0, charIndex + 1);
+      charIndex++;
+      if (charIndex === current.length) { isDeleting = true; setTimeout(typeEffect, 2000); return; }
+      setTimeout(typeEffect, 80);
+    } else {
+      tw.textContent = current.substring(0, charIndex - 1);
+      charIndex--;
+      if (charIndex === 0) { isDeleting = false; idx = (idx + 1) % phrases.length; setTimeout(typeEffect, 400); return; }
+      setTimeout(typeEffect, 40);
+    }
+  }
+  setTimeout(typeEffect, 1000);
+
+  // ========================
+  // 4. DEEP 3D TRACKING
+  // ========================
+  document.querySelectorAll('.card-3d-wrapper').forEach(wrapper => {
+    const inner = wrapper.querySelector('.card-3d-inner') || wrapper;
+    wrapper.addEventListener('mousemove', (e) => {
+      const rect = wrapper.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      inner.style.transform = `rotateY(${x * 20}deg) rotateX(${y * -20}deg) scale3d(1.02, 1.02, 1.02)`;
+    });
+    wrapper.addEventListener('mouseleave', () => {
+      inner.style.transform = 'rotateY(0) rotateX(0) scale3d(1, 1, 1)';
+    });
+  });
+
+  // ========================
+  // 5. RIPPLE BUTTONS
+  // ========================
+  document.querySelectorAll('.ripple-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      const rect = btn.getBoundingClientRect();
+      const span = document.createElement('span');
+      span.className = 'ripple';
+      span.style.left = (e.clientX - rect.left) + 'px';
+      span.style.top = (e.clientY - rect.top) + 'px';
+      span.style.width = span.style.height = '20px';
+      btn.appendChild(span);
+      setTimeout(() => span.remove(), 600);
+    });
+  });
+
+  // ========================
+  // 6. SCROLL REVEAL & COUNTERS
+  // ========================
+  const obsOptions = { threshold: 0.15, rootMargin: "0px 0px -50px 0px" };
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        
+        // Counter trigger
+        if(entry.target.classList.contains('stat')) {
+            const counterEl = entry.target.querySelector('.counter');
+            if(counterEl && !counterEl.dataset.animated) {
+                counterEl.dataset.animated = "true";
+                const target = parseInt(counterEl.getAttribute('data-target'));
+                const suffix = counterEl.getAttribute('data-suffix') || "";
+                let count = 0;
+                const speed = Math.max(1, Math.floor(target / 40));
+                const updateCount = () => {
+                    count += speed;
+                    if(count >= target) {
+                        counterEl.innerText = target + suffix;
+                    } else {
+                        counterEl.innerText = count + suffix;
+                        requestAnimationFrame(updateCount);
+                    }
+                };
+                updateCount();
+            }
+        }
+      }
+    });
+  }, obsOptions);
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ========================
+  // 7. BACKGROUND BUBBLES
+  // ========================
+  function createBubble() {
+    const container = document.getElementById('bubbles-hero');
+    if (!container) return;
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    const size = Math.random() * 80 + 20;
+    bubble.style.width = size + 'px';
+    bubble.style.height = size + 'px';
+    bubble.style.left = Math.random() * 100 + '%';
+    bubble.style.animationDuration = (Math.random() * 5 + 8) + 's';
+    container.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 13000);
+  }
+  setInterval(createBubble, 1000);
+</script>
+</body>
+</html>
